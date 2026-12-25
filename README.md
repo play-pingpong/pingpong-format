@@ -1,3 +1,5 @@
+<a href="https://www.playpingpong.app/"><img src="https://www.playpingpong.app/logo.png" alt="PingPong" width="96" height="96"></a>
+
 # PingPong format
 
 Reserved for the project format that every PingPong client shares: how requests, folders, environments and test suites are written to files, and what a client has to do with them.
