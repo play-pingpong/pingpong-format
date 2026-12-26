@@ -8,6 +8,8 @@ Requests, folders and environments are plain [OpenCollection 1.0.0](https://www.
 
 **A client is compatible when it passes every case in [`cases/`](cases).** If this text and a case disagree, the case wins.
 
+Clients share no code. They read and write the same files and pass the same cases, so a collection made with one works in all of them. A new feature is added here first, with a case, and the clients follow.
+
 ## The folder
 
 ```
@@ -174,6 +176,13 @@ Clients report a run as JSON in the shape shown in [`cases/runs.json`](cases/run
 
 ## Using the cases
 
+A client adds this repository as a Git submodule and runs the cases in its own tests. That way it stays on one version until it is changed to support a newer one:
+
+```bash
+git submodule add https://github.com/play-pingpong/pingpong-format.git format
+```
+
+
 | File | Tests |
 |---|---|
 | [`assertions.json`](cases/assertions.json) | Response, assertion, and whether it should `pass`, `fail` or be an `error` |
@@ -196,3 +205,7 @@ These are deliberate. Everything else in the cases gives the same result in Brun
 - An invalid JSON body is an error. Bruno sends it wrapped as text.
 - An assertion that reads into a missing value always fails. In Bruno, `neq` can pass.
 - `res.text` is our addition, for searching the whole body. In Bruno it is missing, so those assertions fail.
+
+---
+
+[pingpong-pwa](https://github.com/play-pingpong/pingpong-pwa) has the version in TypeScript, `@pingpong-js/core`. The other repositories are on the [page of PingPong](https://github.com/play-pingpong). MIT licensed, see [LICENSE](LICENSE).
