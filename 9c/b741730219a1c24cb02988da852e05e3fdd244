@@ -1,0 +1,19 @@
+README.md
+  s_5832d11cdbb10c::t_415c764a2451ee 11-12,179-185,208-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9cb741730219a1c24cb02988da852e05e3fdd244",
+  "prompts": {},
+  "sessions": {
+    "s_5832d11cdbb10c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cda606fc-e307-4043-b315-976997d5038f",
+        "model": "unknown"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
