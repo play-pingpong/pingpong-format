@@ -1,0 +1,23 @@
+DEVELOPMENT.md
+  s_5832d11cdbb10c::t_2ae42c2f38ecd8 1-52
+README.md
+  s_5832d11cdbb10c::t_b02f613c5ad006 5,7,9,11,13,15,17,19,21-27,102,104-108,110,112,114,116-118,120,122,124,126-127,129,131,133,135-146
+SPECIFICATION.md
+  s_5832d11cdbb10c::t_abb923f054af77 1-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b4fd6e7dfcb39ada39817b0bf0fd533e1e1041b5",
+  "prompts": {},
+  "sessions": {
+    "s_5832d11cdbb10c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cda606fc-e307-4043-b315-976997d5038f",
+        "model": "unknown"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
