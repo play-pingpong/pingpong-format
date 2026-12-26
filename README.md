@@ -1,25 +1,115 @@
 <a href="https://www.playpingpong.app/"><img src="https://www.playpingpong.app/logo.png" alt="PingPong" width="96" height="96"></a>
 
-# PingPong project format 1.0
+# PingPong project format
 
-One folder of text files that every PingPong client reads and writes: CLI, extension, desktop app, or a program in any language.
+**A plain text format for API requests, environments and test suites, with test cases that make every tool behave the same.**
 
-Requests, folders and environments are plain [OpenCollection 1.0.0](https://www.opencollection.com/) files, so Bruno opens them too. Test suites are our own small addition. This document covers what OpenCollection leaves open: what the operators mean, how variables are filled in, and how a suite runs.
+Version 1.0 · [Specification](#specification) · [Test cases](#test-cases) · [Schema for suites](suite.schema.json)
 
-**A client is compatible when it passes every case in [`cases/`](cases).** If this text and a case disagree, the case wins.
+## About PingPong
 
-Clients share no code. They read and write the same files and pass the same cases, so a collection made with one works in all of them. A new feature is added here first, with a case, and the clients follow.
+[PingPong](https://github.com/play-pingpong) is an open-source toolkit for working with HTTP APIs: a [web app](https://www.playpingpong.app/table/), a [command line program](https://github.com/play-pingpong/pingpong-cli) and libraries. All of them read the same projects. This repository defines what such a project looks like and how it has to be run.
 
-## The folder
+## Why PingPong has its own format
+
+API collections usually belong to one tool. Moving them to another one loses details, and even tools that read the same file often disagree about it: what happens with an unknown variable? Is the number `1` equal to the text `"1"`? Does a missing value fail a check?
+
+For test suites this matters. A suite that passes on your computer and fails in CI, because two tools read it differently, is worse than none. PingPong solves this in three ways:
+
+1. **An open base.** Requests, folders and environments are [OpenCollection 1.0.0](https://www.opencollection.com/) files, a standard that other tools, such as Bruno, understand too. Only test suites are an addition of our own.
+2. **Precise rules.** The specification below settles what OpenCollection leaves open: the meaning of each operator, how variables are filled in, and how a suite runs.
+3. **Test cases instead of trust.** The folder [`cases`](cases) contains requests, checks and complete runs with their exact results. **A tool is compatible when it passes every case.** If the text and a case disagree, the case wins.
+
+The tools share no code. That makes it possible to write one in any language.
+
+## An example
 
 ```
 my-api/
-  opencollection.yml            collection name, shared headers, auth and variables
-  environments/dev.yml          one file per environment
-  users/folder.yml              optional folder settings
-  users/login.yml               one file per request
-  suites/smoke.suite.yaml       test suite (PingPong only)
+  opencollection.yml            name of the collection, shared headers, authentication and variables
+  environments/dev.yml          one file for each environment
+  users/folder.yml              optional settings for a folder
+  users/login.yml               one file for each request
+  users/profile.yml
+  suites/smoke.suite.yaml       a test suite
 ```
+
+A request with two checks. It also saves a value from the response for later requests:
+
+```yaml
+# users/login.yml
+info:
+  name: Login
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: "{{baseUrl}}/login"
+  body:
+    type: json
+    data: '{"user":"{{user}}","password":"{{password}}"}'
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.token
+      operator: isString
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.token
+        method: jsonq
+      variable:
+        name: token
+        scope: runtime
+```
+
+An environment. The value of the secret is never written into the file:
+
+```yaml
+# environments/dev.yml
+name: dev
+variables:
+  - name: baseUrl
+    value: https://api.example.test
+  - name: user
+    value: ada
+  - name: password
+    secret: true
+```
+
+A suite that logs in and then loads the profile:
+
+```yaml
+# suites/smoke.suite.yaml
+pingpong: "1.0"
+info:
+  name: Smoke
+environment: dev
+steps:
+  - request: users/login.yml
+  - request: users/profile.yml
+```
+
+The complete example is in [`cases/project`](cases/project).
+
+## Using a project
+
+| Tool | How |
+|---|---|
+| [Web app](https://www.playpingpong.app/table/) | Zip the folder and choose **Import**. **Export** creates such a zip file. |
+| [Command line](https://github.com/play-pingpong/pingpong-cli) | `pingpong run my-api` |
+| [`@pingpong-js/core`](https://www.npmjs.com/package/@pingpong-js/core) | `runSuite(readProject(files), 'suites/smoke.suite.yaml', options)` in JavaScript |
+
+---
+
+# Specification
+
+The words *client* and *tool* mean any program that reads or runs a project.
+
+## The project folder
 
 - Files are UTF-8 YAML 1.2. Everything ending in `.yml` must be valid against the OpenCollection schema (npm `@opencollection/schema`).
 - An environment is chosen by its file name without `.yml`.
@@ -174,14 +264,17 @@ A suite passes when every step passes. Anything that can be found wrong before s
 
 Clients report a run as JSON in the shape shown in [`cases/runs.json`](cases/runs.json). An `error` or `skipped` step has no `extracted`. An `error` step that did get a response, because a value to save wasn't in it, may have `status` and `assertions` to explain it. Steps may also have `responseTime` in milliseconds and an `error` message. A command-line client exits with 0 if the suite passed and 1 if not.
 
-## Using the cases
+# Test cases
 
-A client adds this repository as a Git submodule and runs the cases in its own tests. That way it stays on one version until it is changed to support a newer one:
+## Adding the cases to a client
+
+Add this repository as a Git submodule and run the cases as part of your own tests. Your client then stays on one version of the format until you update the submodule:
 
 ```bash
 git submodule add https://github.com/play-pingpong/pingpong-format.git format
 ```
 
+## What each file tests
 
 | File | Tests |
 |---|---|
@@ -206,6 +299,19 @@ These are deliberate. Everything else in the cases gives the same result in Brun
 - An assertion that reads into a missing value always fails. In Bruno, `neq` can pass.
 - `res.text` is our addition, for searching the whole body. In Bruno it is missing, so those assertions fail.
 
----
+# Changing the format
 
-[pingpong-pwa](https://github.com/play-pingpong/pingpong-pwa) has the version in TypeScript, `@pingpong-js/core`. The other repositories are on the [page of PingPong](https://github.com/play-pingpong). MIT licensed, see [LICENSE](LICENSE).
+Every client has to follow a change, so please open an [issue](https://github.com/play-pingpong/pingpong-format/issues) first. A change consists of the new text in this specification and at least one test case that shows it. The clients follow afterwards. Changes that would give an existing project a different result need a new version of the format.
+
+General rules are in the [contributing guide](https://github.com/play-pingpong/.github/blob/trunk/CONTRIBUTING.md).
+
+## Known clients
+
+| Client | Language | State |
+|---|---|---|
+| [`@pingpong-js/core`](https://github.com/play-pingpong/pingpong-pwa/tree/trunk/packages/core), used by the web app | TypeScript | Passes all cases |
+| [pingpong-cli](https://github.com/play-pingpong/pingpong-cli) | Rust | Passes all cases, still in development |
+
+## License
+
+[MIT](LICENSE). PingPong is a product of [0xlabs.space](https://www.0xlabs.space), developed by [0xdps](https://www.dps.codes/).
