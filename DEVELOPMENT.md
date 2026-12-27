@@ -30,6 +30,7 @@ git submodule add https://github.com/play-pingpong/pingpong-format.git format
 | [`assertions.json`](cases/assertions.json) | Response, assertion, and whether it should `pass`, `fail` or be an `error` |
 | [`variables.json`](cases/variables.json) | Filling in variables, and extracting values. `literal` lists extracted values. |
 | [`requests.json`](cases/requests.json) | What one request sends. `request` is the request file, `collection` and `folder` are the `request` part of the files around it, `environment` and `workspace` are the environments in use, and `null` means the header must not be sent. `form` lists the parts of a form. The content of each file in it is its path. |
+| [`projects.json`](cases/projects.json) | Which requests a project has, and which files are `problems`, in any order |
 | [`workspaces.json`](cases/workspaces.json) | Which collections and environments a workspace has, and which paths are `problems` |
 | [`runs.json`](cases/runs.json) | Whole suites: what must be sent, in order, and the exact result |
 
