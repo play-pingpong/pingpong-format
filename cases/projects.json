@@ -1,0 +1,7 @@
+{
+  "cases": [
+    {"name": "a request that ends in .yaml is a problem", "files": {"opencollection.yml": {"opencollection": "1.0.0"}, "one.yml": {"http": {"method": "GET", "url": "https://api.example.test/1"}}, "two.yaml": {"http": {"method": "GET", "url": "https://api.example.test/2"}}, "three.yaml": {"graphql": {"url": "https://api.example.test/3"}}}, "requests": ["one.yml"], "problems": ["three.yaml", "two.yaml"]},
+    {"name": "other files are ignored", "files": {"opencollection.yml": {"opencollection": "1.0.0"}, "one.yml": {"http": {"method": "GET", "url": "https://api.example.test/1"}}, "openapi.yaml": {"openapi": "3.1.0"}, "notes.md": "http: a word"}, "requests": ["one.yml"], "problems": []},
+    {"name": "a request with an unknown field is a problem, and the others are read", "files": {"opencollection.yml": {"opencollection": "1.0.0"}, "one.yml": {"http": {"method": "GET", "url": "https://api.example.test/1"}}, "two.yml": {"http": {"method": "GET", "url": "https://api.example.test/2"}, "runtime": {"asserts": []}}}, "requests": ["one.yml"], "problems": ["two.yml"]}
+  ]
+}

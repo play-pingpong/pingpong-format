@@ -24,6 +24,9 @@ my-api/
 - To move a project as one file, zip the folder.
 - **Keep what you don't understand.** A client that edits a file must write back every field it doesn't use.
 - **Never guess.** If a client meets something it doesn't support, that request is an error. It is never skipped quietly or counted as a pass.
+- **No unknown fields around the checks.** At the top level of a request file and in its `runtime`, only the fields of the OpenCollection schema are allowed, and your own ones if their name starts with `x-`. Any other one is an error. Otherwise a check under `asserts` instead of `assertions` would never run, and the request would pass.
+- **Requests end in `.yml`.** A file that ends in `.yaml` and has `http` or `graphql` in it is a problem of the project, because nobody would notice that it never runs. Other files are ignored.
+- **Links stay inside.** A client that reads a folder doesn't follow a link that leads out of it. It reports the link.
 
 ## Workspaces
 
@@ -76,7 +79,7 @@ A client may support more, such as OAuth 2.0.
 - **GraphQL:** a request with `info.type: graphql` has a `graphql` section in place of `http`. Its body is sent as JSON with `query` and `variables`, and `variables` is `{}` when there are none. The method is `POST` when none is given, and `GET` is an error. Write one operation in each request, because the format has no place for the name of the one to run.
 - **OAuth 2.0** (optional): the token is sent as `Authorization: Bearer <token>`. With `tokenConfig.placement.query` it is a query parameter of that name instead. `tokenConfig.placement.header` is the word before the token, so write `Bearer`: that is how Bruno uses it, although the schema calls it the name of a header. `Authorization` there also means `Bearer`. Tokens stay on the device, like secrets. `callbackUrl` differs between clients, so each uses its own.
 - **Settings:** the closest one wins, and `inherit` looks further out. `encodeUrl: true` is the only supported value.
-- **Redirects** never send `Authorization` to another host, whatever `forwardAuthorizationHeader` says.
+- **Redirects** to another origin (scheme, host or port) only send the headers `Accept`, `Accept-Language`, `Content-Type` and `User-Agent`, whatever `forwardAuthorizationHeader` says. `Authorization`, API keys, cookies and all other headers can hold credentials that belong to the first server. A browser follows redirects by itself and only leaves out `Authorization` and cookies.
 - **JSON bodies** are sent exactly as written after variables are filled in. If the result isn't valid JSON, that is an error.
 
 ## Variables
@@ -85,7 +88,7 @@ A client may support more, such as OAuth 2.0.
 
 The most specific value wins: extracted, then request, folder, environment, collection, and last the workspace's environment. A collection's environment and a workspace's environment can both be in use.
 
-Text is inserted as it is. Numbers, `true`, `false` and `null` are written as in JSON, and objects and lists as compact JSON. A value may contain other variables. An unknown name, or a variable that refers back to itself, is an error, and nothing is sent.
+Text is inserted as it is. Numbers, `true`, `false` and `null` are written as in JSON, and objects and lists as compact JSON. A value may contain other variables. An unknown name, or a variable that refers back to itself, is an error, and nothing is sent. So is a text that gets longer than 10 million characters when it is filled in, or that needs variables inside variables more than 100 levels deep. A few short variables could fill the memory otherwise.
 
 Extracted values and secrets are always inserted exactly as they are, even if they contain `{{name}}`. Otherwise a server could answer `{{password}}` and be sent the password in the next request.
 
