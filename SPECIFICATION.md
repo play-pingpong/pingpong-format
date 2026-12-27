@@ -32,6 +32,8 @@ my-api/
 
 A workspace holds several collections and the environments they share. Each collection in it is a project folder, exactly as above.
 
+This is a word for the files only. The PingPong apps call both a project: one has a single collection, and the other has several.
+
 ```
 orbit-store/
   workspace.yml
