@@ -71,7 +71,7 @@ Every client supports: method, URL, path and query parameters, headers, bodies (
 
 A client may support more, such as OAuth 2.0.
 
-- **URL:** starts with `http://` or `https://`. Characters that aren't allowed are percent-encoded, as browsers do. Existing encoding is kept.
+- **URL:** starts with `http://` or `https://`. Characters that aren't allowed are percent-encoded, as browsers do. Existing encoding is kept. A `#` in `url` ends it, and the rest isn't sent. In the value of a variable, it is sent as `%23`.
 - **Query:** the query in `url` is what gets sent. Write each query parameter in both `url` and `params`. An enabled query parameter that is missing from `url` is an error.
 - **Path:** a `/:id` segment is replaced by the `path` parameter named `id`. The value fills exactly one segment, so `/` becomes `%2F`. A missing parameter, or a value that is empty, `.` or `..`, is an error.
 - **Headers:** collection, then folder, then request. The last one wins, ignoring case. Entries with `disabled: true` don't count, here or anywhere else.
